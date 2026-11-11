@@ -1,0 +1,88 @@
+AI CODING AGENT PROMPT — REPLACE THE CURRENT 3D AVATAR WITH THE SUPPLIED AVATAR
+
+Goal
+Replace the existing 3D avatar in my current website with the supplied character asset while preserving the current avatar's visual placement, design intent, and all existing interactions/movements. Use the cap asset supplied in this pack. Do not redesign the site or change unrelated sections.
+
+Assets in this pack
+- `avatar/Gaming_Streamer_full.vsplat` — intended replacement character. Its metadata identifies a VIGGCHAR/VSplat character with 131,072 splats and skinning-related blocks, including 441 joints.
+- `cap/Cap.fbx` — separate cap model.
+- `cap/textures_2k/` — 2K BaseColor, Normal, Roughness, Metallic, and AO maps.
+- `cap/source_mesh/Cap.obj` and `Cap.mtl` — fallback mesh source. The MTL has absolute paths from another computer; relink textures from this pack using project-relative paths.
+
+MANDATORY FIRST STEP: INSPECT THE EXISTING PROJECT
+1. Inspect the current avatar component, 3D scene, renderer, loaders, camera, lighting, animation system, mouse tracking, scroll triggers, and cap animation code.
+2. Identify the exact asset currently used for the avatar and every place it is referenced.
+3. Identify whether the project already has a VSplat/VIGGCHAR renderer or compatible loader.
+4. Keep the existing framework, dependencies, component structure, routes, and styling conventions.
+
+IMPORTANT FORMAT COMPATIBILITY
+The `.vsplat` file is not a standard GLB/GLTF/FBX file. Do not pass it to `GLTFLoader`, rename its extension, or assume it will load as a normal mesh. First verify whether the project already supports this VIGGCHAR/VSplat format.
+- If supported, load the supplied VSplat character through the existing compatible runtime and verify that it renders correctly.
+- If unsupported, do not fake a successful replacement and do not substitute a random avatar. Report the specific technical blocker and the smallest viable path to support or convert this asset while preserving its appearance. Only proceed with a conversion if a reliable converter/tool is available and the visual result can be checked.
+- The metadata includes joint and skin-weight data, but do not assume it contains usable animation clips. Verify which animation and deformation capabilities are actually available.
+
+AVATAR REPLACEMENT
+1. Remove/disable the old avatar asset from the active scene so there is only one avatar.
+2. Load the supplied character and make it the visible background/scene avatar.
+3. Match the old avatar's position, scale, framing, camera angle, lighting, and depth as closely as possible. Adjust transforms only as needed to fit the new asset.
+4. Preserve the supplied character's original design and appearance. Do not stylize, repaint, remodel, or replace it with a generic model.
+5. Ensure the avatar remains visible in the same background/foreground relationship as before, including across all relevant website sections.
+6. Avoid duplicate rendering, z-fighting, clipping, floating, or unexpected cropping.
+
+CAP ASSET
+1. Import `cap/Cap.fbx` as the separate cap asset.
+2. Apply all five supplied 2K maps correctly:
+   - BaseColor → base color/albedo
+   - Normal → normal map
+   - Roughness → roughness
+   - Metallic → metalness
+   - AO → ambient occlusion
+3. Correct FBX scale, orientation, pivot, and material setup as needed.
+4. Attach the cap to the character's head in its natural resting position.
+5. Keep the cap independently controllable so the existing cap choreography still works.
+6. If FBX material data is incomplete, use the supplied OBJ/MTL as a fallback reference and relink texture paths. Do not leave broken absolute texture paths.
+
+PRESERVE THE EXISTING MOVEMENTS — DO NOT CHANGE THEIR DESIGN
+The new avatar must retain the same movements and interactions as the current avatar:
+- Mouse tracking: eyes/head/avatar respond in the same direction and with the same smoothness as the existing implementation.
+- Keep the existing cursor-follow behavior, movement limits, easing, and idle motion.
+- Preserve the existing scroll-based choreography and timing.
+- Preserve the cap lifting/removal, floating/travel between sections, and final return/re-docking behavior exactly as currently implemented.
+- Preserve the cap's final approach and natural landing on the avatar's head.
+- Keep all existing section triggers and transitions.
+- Do not reverse mouse direction or introduce new movement behavior.
+- If the new asset has a different rig or coordinate system, adapt the existing motion controls to its actual rig/pivots while keeping the same visible behavior.
+
+QUALITY AND PERFORMANCE
+- Keep the avatar as a background scene element and ensure page text/buttons remain readable and clickable.
+- Preserve current responsive behavior on mobile, tablet, and desktop.
+- Reuse existing rendering and animation dependencies.
+- Optimize texture loading and GPU memory; use the supplied 2K textures for web unless the project already has a better asset pipeline.
+- Avoid loading both old and new avatar assets simultaneously after the replacement is complete.
+- Dispose of unused geometry, materials, textures, and listeners correctly.
+- Do not add heavy dependencies without a clear need.
+
+IMPLEMENTATION AND VERIFICATION
+1. Implement the replacement in the existing avatar component/scene.
+2. Verify the new avatar and cap actually load in the browser; inspect the rendered result, not just the code.
+3. Test mouse movement in all directions.
+4. Test every existing scroll section and cap animation trigger.
+5. Verify cap alignment while resting, floating, travelling, and landing.
+6. Check desktop and mobile framing and performance.
+7. Run the project's available lint, type-check, tests, and production build.
+8. Fix issues caused by the change.
+
+SCOPE LIMITS
+- Do not redesign the website.
+- Do not change the avatar's established movements or cap choreography.
+- Do not modify unrelated dashboard, intro, typography, color, or layout work.
+- Do not invent animation clips or claim the supplied format is supported without testing.
+- If a technical blocker prevents exact replacement, stop at that boundary and clearly explain what is missing instead of silently substituting another asset.
+
+FINAL RESPONSE
+Summarize:
+- Which old avatar references were replaced.
+- How the VSplat character is loaded and what renderer supports it.
+- How the cap FBX and textures are connected.
+- How the original mouse/scroll/cap movements were preserved.
+- What you tested and any remaining limitations.
