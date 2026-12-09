@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { VSplatAvatar } from './VSplatAvatar';
 import { SuppliedCap } from './SuppliedCap';
+import { CapShatterPieces } from './CapShatterPieces';
 import { LightingRig } from './LightingRig';
 import { DustParticles } from './DustParticles';
 import { FloorGrid } from './FloorGrid';
@@ -19,13 +20,22 @@ export function AvatarScene({
   const avatarGroupRef = useRef<THREE.Group>(null);
   const capRef = useRef<THREE.Group>(null);
 
-  // Live avatar head world transform for cap docking calculations
   const headTransformRef = useRef({
     pos: new THREE.Vector3(0, 0.68, 0.05),
     rot: new THREE.Euler(0, 0, 0),
   });
 
   const [capOpacity, setCapOpacity] = useState(1);
+  const [shatterProgress, setShatterProgress] = useState(0);
+  const [shatterTransform, setShatterTransform] = useState<{
+    position: [number, number, number];
+    rotation: [number, number, number];
+    scale: number;
+  }>({
+    position: [0, 0.10, 2.4],
+    rotation: [-0.08, 0.12, 0],
+    scale: 4.5,
+  });
 
   const handleHeadTransform = (pos: THREE.Vector3, rot: THREE.Euler) => {
     headTransformRef.current.pos.copy(pos);
@@ -37,38 +47,33 @@ export function AvatarScene({
     const p = THREE.MathUtils.clamp(scrollProgress, 0, 1);
 
     // -------------------------------------------------------------
-    // 1. Avatar Framing & Responsive Layout Across Sections
+    // 1. Avatar Framing Across Sections
     // -------------------------------------------------------------
     if (avatarGroupRef.current) {
-      let avatarTargetX = 0;
-      let avatarTargetZ = 0;
-      let avatarTargetScale = 1.0;
+      let avatarTargetX = 0.45;
+      let avatarTargetZ = -0.15;
+      let avatarTargetScale = 0.95;
 
       if (p < 0.16) {
-        // Home: Center-right presentation leaving clean typography space on left
-        avatarTargetX = 0.45;
-        avatarTargetZ = 0.0;
-        avatarTargetScale = 1.0;
-      } else if (p < 0.40) {
-        // About: Shifts left to balance education/journey columns
-        avatarTargetX = -0.60;
-        avatarTargetZ = -0.15;
-        avatarTargetScale = 0.95;
-      } else if (p < 0.65) {
-        // Skills: Shifts right to showcase skill domain cards
-        avatarTargetX = 0.65;
+        avatarTargetX = 0.50;
         avatarTargetZ = -0.10;
         avatarTargetScale = 0.95;
-      } else if (p < 0.85) {
-        // Projects: Shifts left for horizontal scrolling cards
-        avatarTargetX = -0.55;
+      } else if (p < 0.40) {
+        avatarTargetX = -0.70;
         avatarTargetZ = -0.20;
-        avatarTargetScale = 0.95;
+        avatarTargetScale = 0.90;
+      } else if (p < 0.65) {
+        avatarTargetX = 0.70;
+        avatarTargetZ = -0.15;
+        avatarTargetScale = 0.90;
+      } else if (p < 0.84) {
+        avatarTargetX = -0.60;
+        avatarTargetZ = -0.25;
+        avatarTargetScale = 0.90;
       } else {
-        // Connect: Recenter with subtle heroic presence
         avatarTargetX = 0.0;
-        avatarTargetZ = 0.10;
-        avatarTargetScale = 1.0;
+        avatarTargetZ = -0.45;
+        avatarTargetScale = 0.80;
       }
 
       avatarGroupRef.current.position.x = THREE.MathUtils.damp(
@@ -104,105 +109,120 @@ export function AvatarScene({
     }
 
     // -------------------------------------------------------------
-    // 2. Interactive Cap Animation (Requirement 5 Storytelling)
+    // 2. Continuous Physical 3D Cap Movement from Home to Contact
     // -------------------------------------------------------------
     if (capRef.current) {
-      const headPos = headTransformRef.current.pos;
-      const headRot = headTransformRef.current.rot;
+      let targetPosX = 0.80;
+      let targetPosY = 0.15;
+      let targetPosZ = 1.05;
 
-      let targetPosX = headPos.x;
-      let targetPosY = headPos.y + 0.02;
-      let targetPosZ = headPos.z;
+      let targetRotX = 0.15 + Math.sin(time * 0.9) * 0.12;
+      let targetRotY = time * 0.5;
+      let targetRotZ = -0.1 + Math.cos(time * 0.8) * 0.08;
 
-      let targetRotX = headRot.x - 0.05; // slight natural forward tilt on visor
-      let targetRotY = headRot.y;
-      let targetRotZ = headRot.z;
-
-      let targetScale = 1.0;
+      let targetScale = 1.65;
       let currentOpacity = 1.0;
+      let currentShatter = 0.0;
 
       if (p < 0.16) {
-        // STAGE 1 (Home Section):
-        // Cap is docked naturally on the avatar's head, following head movements
-        targetPosX = headPos.x;
-        targetPosY = headPos.y + 0.02;
-        targetPosZ = headPos.z;
-        targetRotX = headRot.x - 0.05;
-        targetRotY = headRot.y;
-        targetRotZ = headRot.z;
-        targetScale = 1.0;
+        // [HOME SECTION]: Cap floats prominently as an object right in the hero area
+        targetPosX = 0.82 + Math.sin(time * 1.1) * 0.06;
+        targetPosY = 0.12 + Math.cos(time * 1.3) * 0.08;
+        targetPosZ = 1.05;
+        targetRotX = 0.18 + Math.sin(time * 0.8) * 0.12;
+        targetRotY = time * 0.55;
+        targetRotZ = -0.12 + Math.cos(time * 0.9) * 0.08;
+        targetScale = 1.65;
         currentOpacity = 1.0;
+        currentShatter = 0.0;
       } else if (p < 0.85) {
-        // STAGE 2 (While Scrolling: About, Skills, Projects):
-        // Detaches smoothly from avatar, emerges from behind, and floats through background
-        const detachBlend = THREE.MathUtils.clamp((p - 0.16) / 0.10, 0, 1);
+        // [SCROLLING: TRAVELING LIKE A PHYSICAL 3D OBJECT ALL OVER WEBSITE]
+        let flightX = 0;
+        let flightY = 0;
+        let flightZ = 0;
+        let flightScale = 1.65;
 
-        let flightX = 1.25;
-        let flightY = 0.25;
-        let flightZ = 0.65;
-        let flightRotX = 0.25 + Math.sin(time * 0.8) * 0.15;
-        let flightRotY = time * 0.45 + p * 3.5;
-        let flightRotZ = -0.15 + Math.cos(time * 0.7) * 0.1;
+        let flightRotX = 0.2 + Math.sin(time * 0.9) * 0.15;
+        let flightRotY = time * 0.65 + p * 7.0;
+        let flightRotZ = Math.cos(time * 0.8) * 0.2;
 
-        if (p < 0.40) {
-          // About Section: floats to the right background
-          flightX = 1.20;
-          flightY = 0.20 + Math.sin(time * 1.2) * 0.08;
-          flightZ = 0.60;
-        } else if (p < 0.65) {
-          // Skills Section: floats to left background
-          const t = (p - 0.40) / 0.25;
-          flightX = THREE.MathUtils.lerp(1.20, -1.15, t);
-          flightY = THREE.MathUtils.lerp(0.20, 0.35, t) + Math.sin(time * 1.2) * 0.08;
-          flightZ = THREE.MathUtils.lerp(0.60, 0.70, t);
+        if (p < 0.38) {
+          // Home to About: Sweeps across to the left side
+          const t = (p - 0.16) / (0.38 - 0.16);
+          flightX = THREE.MathUtils.lerp(0.82, -1.35, t);
+          flightY = THREE.MathUtils.lerp(0.12, 0.45, t) + Math.sin(time * 1.4) * 0.1;
+          flightZ = THREE.MathUtils.lerp(1.05, 1.25, t);
+          flightScale = THREE.MathUtils.lerp(1.65, 2.2, t);
+          flightRotZ -= 0.35 * Math.sin(t * Math.PI); // banking roll
+        } else if (p < 0.62) {
+          // About to Skills: Dives down and glides over to right side
+          const t = (p - 0.38) / (0.62 - 0.38);
+          flightX = THREE.MathUtils.lerp(-1.35, 1.30, t);
+          flightY = THREE.MathUtils.lerp(0.45, -0.20, t) + Math.sin(time * 1.2) * 0.1;
+          flightZ = THREE.MathUtils.lerp(1.25, 0.85, t);
+          flightScale = THREE.MathUtils.lerp(2.2, 1.5, t);
+          flightRotZ += 0.4 * Math.sin(t * Math.PI);
         } else {
-          // Projects Section: floats to upper-right background
-          const t = (p - 0.65) / 0.20;
-          flightX = THREE.MathUtils.lerp(-1.15, 1.05, t);
-          flightY = THREE.MathUtils.lerp(0.35, -0.10, t) + Math.sin(time * 1.2) * 0.08;
-          flightZ = THREE.MathUtils.lerp(0.70, 0.80, t);
+          // Skills to Projects: Loops toward center-left
+          const t = (p - 0.62) / (0.85 - 0.62);
+          flightX = THREE.MathUtils.lerp(1.30, -1.05, t);
+          flightY = THREE.MathUtils.lerp(-0.20, 0.35, t) + Math.sin(time * 1.3) * 0.1;
+          flightZ = THREE.MathUtils.lerp(0.85, 1.35, t);
+          flightScale = THREE.MathUtils.lerp(1.5, 2.3, t);
         }
 
-        // Smooth transition from head dock to flight
-        targetPosX = THREE.MathUtils.lerp(headPos.x, flightX, detachBlend);
-        targetPosY = THREE.MathUtils.lerp(headPos.y + 0.02, flightY, detachBlend);
-        targetPosZ = THREE.MathUtils.lerp(headPos.z, flightZ, detachBlend);
+        // Mouse Parallax
+        flightX += mouse.x * 0.22;
+        flightY += mouse.y * 0.15;
 
-        targetRotX = THREE.MathUtils.lerp(headRot.x - 0.05, flightRotX, detachBlend);
-        targetRotY = THREE.MathUtils.lerp(headRot.y, flightRotY, detachBlend);
-        targetRotZ = THREE.MathUtils.lerp(headRot.z, flightRotZ, detachBlend);
+        targetPosX = flightX;
+        targetPosY = flightY;
+        targetPosZ = flightZ;
+        targetScale = flightScale;
 
-        targetScale = 1.0;
+        targetRotX = flightRotX;
+        targetRotY = flightRotY;
+        targetRotZ = flightRotZ;
+
         currentOpacity = 1.0;
+        currentShatter = 0.0;
+      } else if (p < 0.91) {
+        // [CONTACT SECTION FINALE: ZOOM MASSIVE IN CENTER]
+        const bigT = THREE.MathUtils.clamp((p - 0.85) / 0.06, 0, 1);
+        const smoothBig = THREE.MathUtils.smoothstep(bigT, 0, 1);
+
+        targetPosX = THREE.MathUtils.lerp(-1.05, 0.0, smoothBig);
+        targetPosY = THREE.MathUtils.lerp(0.35, 0.10, smoothBig);
+        targetPosZ = THREE.MathUtils.lerp(1.35, 2.40, smoothBig);
+
+        // Huge Zoom Effect: 2.3 -> 4.5
+        targetScale = THREE.MathUtils.lerp(2.3, 4.5, smoothBig);
+
+        targetRotX = THREE.MathUtils.lerp(0.2, -0.08, smoothBig);
+        targetRotY = THREE.MathUtils.lerp(time * 0.6, 0.12, smoothBig);
+        targetRotZ = THREE.MathUtils.lerp(0.0, 0.0, smoothBig);
+
+        currentOpacity = 1.0;
+        currentShatter = 0.0;
       } else {
-        // STAGE 3 (Final Contact Section):
-        // Cap moves toward camera, gradually becomes larger, fills the screen, then disappears smoothly
-        const contactT = THREE.MathUtils.clamp((p - 0.85) / 0.15, 0, 1);
+        // [END OF CONTACT SECTION: ZOOM SHATTER DISINTEGRATION INTO AIR]
+        const shatterT = THREE.MathUtils.clamp((p - 0.91) / 0.09, 0, 1);
 
-        // Center smoothly and fly into camera
-        targetPosX = THREE.MathUtils.lerp(1.05, 0.0, contactT);
-        targetPosY = THREE.MathUtils.lerp(-0.10, 0.12, contactT);
-        // Camera is at Z = 3.8, cap flies from Z = 0.80 up to Z = 3.35!
-        targetPosZ = THREE.MathUtils.lerp(0.80, 3.35, contactT);
+        targetPosX = 0.0;
+        targetPosY = 0.10 + shatterT * 0.12;
+        targetPosZ = 2.40 + shatterT * 0.25;
+        targetScale = 4.5;
 
-        // Dramatic expansion: 1.0 -> 4.2
-        targetScale = THREE.MathUtils.lerp(1.0, 4.2, contactT);
+        targetRotX = -0.08;
+        targetRotY = 0.12;
+        targetRotZ = 0.0;
 
-        // 3D rotation facing viewer as it approaches
-        targetRotX = THREE.MathUtils.lerp(0.25, -0.12, contactT);
-        targetRotY = THREE.MathUtils.lerp(time * 0.45, 0.25, contactT);
-        targetRotZ = THREE.MathUtils.lerp(-0.15, 0.0, contactT);
-
-        // Fade out smoothly as it covers screen (transition)
-        if (contactT > 0.75) {
-          currentOpacity = THREE.MathUtils.clamp((1.0 - contactT) / 0.25, 0, 1);
-        } else {
-          currentOpacity = 1.0;
-        }
+        currentOpacity = THREE.MathUtils.clamp(1.0 - shatterT * 4.0, 0, 1);
+        currentShatter = shatterT;
       }
 
       // Smooth damping interpolation
-      const dampSpeed = p < 0.16 ? 12.0 : 4.5;
+      const dampSpeed = p < 0.16 ? 9.0 : 6.0;
       capRef.current.position.x = THREE.MathUtils.damp(capRef.current.position.x, targetPosX, dampSpeed, delta);
       capRef.current.position.y = THREE.MathUtils.damp(capRef.current.position.y, targetPosY, dampSpeed, delta);
       capRef.current.position.z = THREE.MathUtils.damp(capRef.current.position.z, targetPosZ, dampSpeed, delta);
@@ -226,16 +246,25 @@ export function AvatarScene({
         }
       });
 
-      if (Math.abs(capOpacity - currentOpacity) > 0.05) {
+      if (Math.abs(capOpacity - currentOpacity) > 0.03) {
         setCapOpacity(currentOpacity);
+      }
+
+      if (Math.abs(shatterProgress - currentShatter) > 0.01) {
+        setShatterProgress(currentShatter);
+        setShatterTransform({
+          position: [capRef.current.position.x, capRef.current.position.y, capRef.current.position.z],
+          rotation: [capRef.current.rotation.x, capRef.current.rotation.y, capRef.current.rotation.z],
+          scale: targetScale,
+        });
       }
     }
 
     // -------------------------------------------------------------
-    // 3. Intuitive Camera Parallax Response (Restrained & Elegant)
+    // 3. Parallax Camera
     // -------------------------------------------------------------
-    const targetCamX = mouse.x * 0.24;
-    const targetCamY = 0.2 + mouse.y * 0.15;
+    const targetCamX = mouse.x * 0.22;
+    const targetCamY = 0.2 + mouse.y * 0.14;
     state.camera.position.x = THREE.MathUtils.damp(state.camera.position.x, targetCamX, 3.5, delta);
     state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, targetCamY, 3.5, delta);
     state.camera.lookAt(0, 0.1, 0);
@@ -243,17 +272,29 @@ export function AvatarScene({
 
   return (
     <>
-      <LightingRig intensityMultiplier={1.0} />
-      <DustParticles count={75} />
+      <LightingRig intensityMultiplier={1.05} />
+      <DustParticles count={65} />
       <FloorGrid />
 
-      {/* Main Upper-Body 3D Avatar Container */}
+      {/* Main Avatar Character Container */}
       <group ref={avatarGroupRef} name="AVATAR_ROOT_STAGE">
         <VSplatAvatar mouse={mouse} onHeadTransform={handleHeadTransform} />
       </group>
 
-      {/* Storytelling Interactive Cap Asset */}
-      <SuppliedCap ref={capRef} isFloating={scrollProgress > 0.16} opacity={capOpacity} />
+      {/* 3D Storytelling Cap Object Moving from Home to Contact */}
+      <SuppliedCap
+        ref={capRef}
+        isFloating={true}
+        opacity={capOpacity}
+      />
+
+      {/* 3D Cap Zoom Shatter System at the end of Contact Section */}
+      <CapShatterPieces
+        shatterProgress={shatterProgress}
+        position={shatterTransform.position}
+        rotation={shatterTransform.rotation}
+        scale={shatterTransform.scale}
+      />
     </>
   );
 }

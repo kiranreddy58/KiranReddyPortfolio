@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin, ExternalLink, Github, Linkedin, Code } from 'lucide-react';
+import { ArrowRight, ExternalLink, Github, Linkedin, Code } from 'lucide-react';
 import { InteractiveCard } from '../ui/InteractiveCard';
 
 interface HomeSectionProps {
@@ -10,133 +10,159 @@ export function HomeSection({ onExploreWork, onContact }: HomeSectionProps) {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col justify-center px-6 py-28 max-w-7xl mx-auto z-10"
+      className="relative min-h-screen flex flex-col justify-center px-6 pt-24 pb-20 max-w-7xl mx-auto z-10"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-auto">
-        {/* Left Column: Hero Identity & Direct Actions */}
-        <div className="lg:col-span-8 space-y-7">
-          {/* Status & Location Pill */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full glass-panel border border-white/10 text-xs text-neutral-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="font-mono text-[11px] tracking-wide text-neutral-200">
-                Available for AI/ML &amp; SDE Roles
-              </span>
-            </div>
+      {/* Top Editorial Eyebrow Bar */}
+      <div className="flex items-center justify-between border-b border-[#EAE5DC] pb-4 mb-8 text-xs font-mono tracking-widest text-[#78716C]">
+        <div className="flex items-center space-x-2">
+          <span className="uppercase">AI/ML ENGINEER &bull; GENERATIVE AI</span>
+        </div>
+        <div
+          className="hidden sm:flex items-center space-x-2 text-[#C86D51] hover:text-[#B85D42] transition-colors cursor-pointer"
+          onClick={onContact}
+        >
+          <span className="uppercase font-medium">AVAILABLE FOR FULL-TIME ROLES</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </div>
+      </div>
 
-            <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full glass-panel border border-white/10 text-[11px] text-neutral-400 font-mono">
-              <MapPin className="w-3 h-3 text-slate-400" />
-              <span>Visakhapatnam, Andhra Pradesh, India</span>
+      {/* Editorial Masthead Headline */}
+      <div className="w-full text-center mb-8 sm:mb-12 select-none overflow-hidden">
+        <h1 className="text-[14vw] sm:text-[11vw] font-black leading-none tracking-tighter text-[#1C1917] font-editorial uppercase opacity-95">
+          PORTFOLIO
+        </h1>
+      </div>
+
+      {/* Main Hero Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        {/* Left Column: Clean Editorial Identity */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-2">
+            <span className="text-xs font-mono uppercase tracking-[0.25em] text-[#78716C] block">
+              HELLO, I'M
+            </span>
+            <h2 className="text-4xl sm:text-6xl font-bold font-serif-luxury text-[#1C1917] tracking-tight leading-[1.08]">
+              KIRAN REDDY
+            </h2>
+            <div className="text-xs sm:text-sm font-mono tracking-widest uppercase text-[#C86D51] font-semibold pt-1">
+              AI/ML ENGINEER &bull; GENERATIVE AI DEVELOPER
             </div>
           </div>
 
-          {/* Title & Name */}
-          <div className="space-y-3">
-            <div className="text-xs sm:text-sm font-mono tracking-widest text-slate-400 uppercase">
-              AI/ML Engineer &bull; Generative AI &bull; Full-Stack
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.08] font-display">
-              KARRI GANESH <br />
-              <span className="text-gradient">RAM KIRAN REDDY</span>
-            </h1>
-
-            <p className="text-lg sm:text-xl text-neutral-300 font-light max-w-2xl leading-snug">
-              Building Intelligent Systems <span className="text-slate-500">&bull;</span> Developing AI-Powered Products <span className="text-slate-500">&bull;</span> Solving Real-World Problems
-            </p>
-          </div>
-
-          <p className="text-sm sm:text-base text-neutral-400 font-light leading-relaxed max-w-xl">
-            Computer Science undergraduate specializing in Artificial Intelligence and Machine Learning at <span className="text-white font-medium">ANITS Visakhapatnam</span> (CGPA 8.17). Experienced in engineering end-to-end RAG pipelines, predictive maintenance architectures, financial fraud classification, and production full-stack software.
+          <p className="text-sm sm:text-base text-[#57534E] font-light leading-relaxed max-w-xl">
+            Computer Science undergraduate specializing in Artificial Intelligence &amp; Machine Learning at <span className="text-[#1C1917] font-medium">ANITS Visakhapatnam</span> (CGPA 8.17). Engineering end-to-end RAG systems, predictive ML architectures, and high-performance intelligent software.
           </p>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap gap-3.5 pt-1">
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
             <button
               onClick={onExploreWork}
-              className="px-7 py-3 rounded-full bg-white text-black font-semibold text-xs tracking-wider uppercase hover:bg-neutral-200 transition-all duration-300 shadow-md cursor-pointer flex items-center space-x-2"
+              className="px-7 py-3.5 rounded-full bg-[#1C1917] hover:bg-[#C86D51] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md hover:shadow-lg hover:scale-105 active:scale-95 cursor-pointer flex items-center space-x-2"
             >
-              <span>Explore Projects</span>
+              <span>Selected Projects</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
             <button
               onClick={onContact}
-              className="px-7 py-3 rounded-full glass-panel hover:bg-white/10 border border-white/15 hover:border-slate-300 text-white font-medium text-xs tracking-wider uppercase transition-all duration-300 cursor-pointer flex items-center space-x-2"
+              className="px-7 py-3.5 rounded-full border border-[#D8D1C5] hover:border-[#C86D51] bg-white/40 backdrop-blur-sm text-[#1C1917] hover:text-[#C86D51] font-medium text-xs tracking-wider uppercase transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
             >
-              <span>Contact Me</span>
+              <span>Get in Touch</span>
             </button>
 
             <a
               href="https://www.studybrainai.me"
               target="_blank"
               rel="noreferrer"
-              className="px-5 py-3 rounded-full glass-panel border border-white/10 hover:border-white/30 text-slate-300 hover:text-white font-medium text-xs tracking-wider uppercase transition-all duration-300 flex items-center space-x-1.5"
+              className="px-6 py-3.5 rounded-full border border-[#D8D1C5] hover:border-[#C86D51] bg-[#F2ECE2]/40 backdrop-blur-sm text-[#1C1917] font-medium text-xs tracking-wider uppercase transition-all duration-300 flex items-center space-x-2 hover:scale-105 active:scale-95"
             >
-              <span>Live AI App</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Live AI Demo</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#C86D51]" />
             </a>
           </div>
 
           {/* Social Profiles */}
-          <div className="flex items-center space-x-4 pt-1 text-xs font-mono text-neutral-400">
+          <div className="flex items-center space-x-6 pt-2 text-xs font-mono text-[#78716C]">
             <a
               href="https://github.com/kiranreddy58"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center space-x-1.5 hover:text-white transition-colors"
+              className="flex items-center space-x-2 hover:text-[#C86D51] transition-all hover:scale-105"
             >
-              <Github className="w-4 h-4 text-white" />
+              <Github className="w-4 h-4 text-[#1C1917]" />
               <span>GitHub</span>
             </a>
-            <span className="text-white/20">&bull;</span>
+            <span className="text-[#D8D1C5]">&bull;</span>
             <a
               href="https://www.linkedin.com/in/karri-ganesh-ram-kiran-reddy-92589a325/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center space-x-1.5 hover:text-white transition-colors"
+              className="flex items-center space-x-2 hover:text-[#C86D51] transition-all hover:scale-105"
             >
-              <Linkedin className="w-4 h-4 text-blue-400" />
+              <Linkedin className="w-4 h-4 text-[#C86D51]" />
               <span>LinkedIn</span>
             </a>
-            <span className="text-white/20">&bull;</span>
+            <span className="text-[#D8D1C5]">&bull;</span>
             <a
               href="https://leetcode.com/u/kiranreddy08/"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center space-x-1.5 hover:text-white transition-colors"
+              className="flex items-center space-x-2 hover:text-[#C86D51] transition-all hover:scale-105"
             >
-              <Code className="w-4 h-4 text-amber-400" />
+              <Code className="w-4 h-4 text-[#1C1917]" />
               <span>LeetCode</span>
             </a>
           </div>
 
-          {/* Performance Highlight Metrics (Movable Cards) */}
+          {/* Metric Highlight Cards in Semi-transparent Frosted Glass */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 max-w-xl">
-            <InteractiveCard className="p-3.5 text-center">
-              <div className="text-xl sm:text-2xl font-bold font-display text-white">8.17</div>
-              <div className="text-[10px] text-neutral-400 font-mono tracking-tight uppercase">ANITS CGPA</div>
+            <InteractiveCard
+              floatDelay={0}
+              floatIntensity={3}
+              className="p-4 text-center transition-all"
+            >
+              <div className="text-2xl font-bold font-editorial text-[#1C1917] tracking-tight">8.17</div>
+              <div className="text-[10px] text-[#78716C] font-mono tracking-wider uppercase mt-0.5">ANITS CGPA</div>
             </InteractiveCard>
 
-            <InteractiveCard className="p-3.5 text-center">
-              <div className="text-xl sm:text-2xl font-bold font-display text-slate-200">7+</div>
-              <div className="text-[10px] text-neutral-400 font-mono tracking-tight uppercase">AI Products</div>
+            <InteractiveCard
+              floatDelay={0.8}
+              floatIntensity={4}
+              className="p-4 text-center transition-all"
+            >
+              <div className="text-2xl font-bold font-editorial text-[#C86D51] tracking-tight">7+</div>
+              <div className="text-[10px] text-[#78716C] font-mono tracking-wider uppercase mt-0.5">Production AI</div>
             </InteractiveCard>
 
-            <InteractiveCard className="p-3.5 text-center">
-              <div className="text-xl sm:text-2xl font-bold font-display text-slate-200">99.94%</div>
-              <div className="text-[10px] text-neutral-400 font-mono tracking-tight uppercase">Fraud ML Acc</div>
+            <InteractiveCard
+              floatDelay={1.6}
+              floatIntensity={3}
+              className="p-4 text-center transition-all"
+            >
+              <div className="text-2xl font-bold font-editorial text-[#1C1917] tracking-tight">99.94%</div>
+              <div className="text-[10px] text-[#78716C] font-mono tracking-wider uppercase mt-0.5">Fraud ML Acc</div>
             </InteractiveCard>
 
-            <InteractiveCard className="p-3.5 text-center">
-              <div className="text-xl sm:text-2xl font-bold font-display text-slate-200">SIH '25</div>
-              <div className="text-[10px] text-neutral-400 font-mono tracking-tight uppercase">Finalist Lead</div>
+            <InteractiveCard
+              floatDelay={2.4}
+              floatIntensity={4}
+              className="p-4 text-center transition-all"
+            >
+              <div className="text-2xl font-bold font-editorial text-[#C86D51] tracking-tight">SIH '25</div>
+              <div className="text-[10px] text-[#78716C] font-mono tracking-wider uppercase mt-0.5">Finalist Lead</div>
             </InteractiveCard>
           </div>
         </div>
 
-        {/* Right Column: Left open for the 3D Upper-Body Avatar and Docked Cap */}
-        <div className="lg:col-span-4 hidden lg:block" />
+        {/* Right Column: Clean Terracotta Circle & 3D Cap Viewport */}
+        <div className="lg:col-span-5 relative flex items-center justify-center min-h-[380px] pointer-events-none">
+          <div
+            className="w-[280px] sm:w-[360px] h-[280px] sm:h-[360px] rounded-full bg-[#C86D51] shadow-2xl transition-transform duration-700 ease-out opacity-90"
+            style={{
+              boxShadow: '0 25px 60px -15px rgba(200, 109, 81, 0.4)',
+            }}
+          />
+        </div>
       </div>
     </section>
   );

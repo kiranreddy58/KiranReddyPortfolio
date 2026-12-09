@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { PortfolioCanvas } from './components/canvas/PortfolioCanvas';
 import { Navbar } from './components/ui/Navbar';
 import { CustomCursor } from './components/ui/CustomCursor';
+import { CollidingLoader } from './components/intro/CollidingLoader';
 import { HomeSection } from './components/sections/HomeSection';
 import { AboutSection } from './components/sections/AboutSection';
 import { SkillsSection } from './components/sections/SkillsSection';
@@ -15,6 +16,7 @@ import { Footer } from './components/ui/Footer';
 gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
+  const [isLoading, setIsLoading] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState('home');
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
@@ -41,7 +43,6 @@ export function App() {
       const progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
       setScrollProgress(progress);
 
-      // Section identification
       if (progress < 0.18) {
         setActiveSection('home');
       } else if (progress < 0.40) {
@@ -74,7 +75,15 @@ export function App() {
   }, []);
 
   return (
-    <div ref={containerRef} className="relative min-h-screen bg-[#07090e] text-neutral-100 selection:bg-slate-600/40 selection:text-white">
+    <div
+      ref={containerRef}
+      className="relative min-h-screen bg-[#FAF7F2] text-[#1C1917] selection:bg-[#C86D51]/20 selection:text-[#1C1917]"
+    >
+      {/* Loading Screen: Letters from corners collide, spark, and bounce on every refresh */}
+      {isLoading && (
+        <CollidingLoader onComplete={() => setIsLoading(false)} />
+      )}
+
       {/* Luxury Custom Pointer */}
       <CustomCursor />
 

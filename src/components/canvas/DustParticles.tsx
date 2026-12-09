@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 
-export function DustParticles({ count = 120 }: { count?: number }) {
+export function DustParticles({ count = 80 }: { count?: number }) {
   const pointsRef = useRef<THREE.Points>(null);
 
   const [positions, speeds] = useMemo(() => {
@@ -14,7 +14,7 @@ export function DustParticles({ count = 120 }: { count?: number }) {
       pos[i * 3 + 1] = (Math.random() - 0.5) * 8 + 1;
       pos[i * 3 + 2] = (Math.random() - 0.5) * 8;
 
-      spd[i] = Math.random() * 0.4 + 0.2;
+      spd[i] = Math.random() * 0.35 + 0.15;
     }
     return [pos, spd];
   }, [count]);
@@ -25,11 +25,9 @@ export function DustParticles({ count = 120 }: { count?: number }) {
     const posArray = posAttr.array as Float32Array;
 
     for (let i = 0; i < count; i++) {
-      // Gentle vertical floating with subtle sine sway
-      posArray[i * 3 + 1] += speeds[i] * delta * 0.25;
+      posArray[i * 3 + 1] += speeds[i] * delta * 0.22;
       posArray[i * 3 + 0] += Math.sin(state.clock.elapsedTime * 0.4 + i) * 0.001;
 
-      // Wrap around bounds
       if (posArray[i * 3 + 1] > 5) {
         posArray[i * 3 + 1] = -3;
         posArray[i * 3 + 0] = (Math.random() - 0.5) * 12;
@@ -49,11 +47,10 @@ export function DustParticles({ count = 120 }: { count?: number }) {
         />
       </bufferGeometry>
       <pointsMaterial
-        size={0.045}
-        color="#8da5c9"
+        size={0.024}
+        color="#64748b"
         transparent
         opacity={0.35}
-        blending={THREE.AdditiveBlending}
         depthWrite={false}
       />
     </points>

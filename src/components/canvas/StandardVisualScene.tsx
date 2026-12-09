@@ -12,7 +12,6 @@ export function StandardVisualScene({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [time, setTime] = useState(0);
 
-  // Time ticker for smooth 60 FPS breathing and floating physics
   useEffect(() => {
     let animId: number;
     const start = performance.now();
@@ -24,7 +23,7 @@ export function StandardVisualScene({
     return () => cancelAnimationFrame(animId);
   }, []);
 
-  // Universal 2D Canvas Stardust Particles with Interactive Mouse Physics
+  // Universal 2D Canvas Stardust Particles + Cap Shatter Effect for White Theme
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -42,17 +41,31 @@ export function StandardVisualScene({
     };
     window.addEventListener('resize', handleResize);
 
-    // Particle constellation seed
-    const particleCount = 55;
+    const particleCount = 40;
     const particles = Array.from({ length: particleCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      size: Math.random() * 2.0 + 0.8,
-      vx: (Math.random() - 0.5) * 0.3,
-      vy: -Math.random() * 0.3 - 0.08,
-      alpha: Math.random() * 0.35 + 0.1,
+      size: Math.random() * 2.0 + 1.0,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: -Math.random() * 0.25 - 0.05,
+      alpha: Math.random() * 0.25 + 0.1,
       pulse: Math.random() * Math.PI * 2,
     }));
+
+    const shardCount = 65;
+    const shards = Array.from({ length: shardCount }, () => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 4.5 + 2.0;
+      return {
+        x: 0,
+        y: 0,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        size: Math.random() * 16 + 6,
+      };
+    });
 
     const render = () => {
       ctx.clearRect(0, 0, width, height);
@@ -60,23 +73,21 @@ export function StandardVisualScene({
       const mousePixelX = (mouse.x + 1) * 0.5 * width;
       const mousePixelY = (-mouse.y + 1) * 0.5 * height;
 
+      // Render floating micro-dust in soft slate for white theme
       particles.forEach((p) => {
-        // Natural drift
-        p.x += p.vx + mouse.x * 0.15;
+        p.x += p.vx + mouse.x * 0.1;
         p.y += p.vy;
         p.pulse += 0.015;
 
-        // Interactive mouse repulsion
         const dx = p.x - mousePixelX;
         const dy = p.y - mousePixelY;
         const dist = Math.hypot(dx, dy);
-        if (dist < 120 && dist > 1) {
-          const force = (120 - dist) / 120;
-          p.x += (dx / dist) * force * 2.5;
-          p.y += (dy / dist) * force * 2.5;
+        if (dist < 100 && dist > 1) {
+          const force = (100 - dist) / 100;
+          p.x += (dx / dist) * force * 2.0;
+          p.y += (dy / dist) * force * 2.0;
         }
 
-        // Screen wrap
         if (p.y < -10) {
           p.y = height + 10;
           p.x = Math.random() * width;
@@ -85,11 +96,44 @@ export function StandardVisualScene({
         if (p.x > width + 10) p.x = -10;
 
         const currentAlpha = p.alpha * (0.7 + Math.sin(p.pulse) * 0.3);
-        ctx.fillStyle = `rgba(148, 163, 184, ${currentAlpha})`;
+        ctx.fillStyle = `rgba(100, 116, 139, ${currentAlpha})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       });
+
+      // Render 2D Cap Shatter shards when near end of page
+      const p = Math.min(Math.max(scrollProgress, 0), 1);
+      if (p >= 0.90) {
+        const shatterT = Math.min(Math.max((p - 0.90) / 0.10, 0), 1);
+        const centerX = width * 0.5;
+        const centerY = height * 0.45;
+        const alpha = Math.max(0, 1.0 - shatterT);
+
+        ctx.save();
+        shards.forEach((s) => {
+          const curX = centerX + s.vx * shatterT * 130;
+          const curY = centerY + s.vy * shatterT * 130;
+          const curRot = s.rot + s.vrot * shatterT * 25;
+          const curSize = s.size * Math.max(0, 1.0 - shatterT * 1.25);
+
+          ctx.save();
+          ctx.translate(curX, curY);
+          ctx.rotate(curRot);
+          ctx.fillStyle = `rgba(15, 23, 42, ${alpha})`;
+          ctx.strokeStyle = `rgba(2, 132, 199, ${alpha * 0.8})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(-curSize * 0.5, -curSize * 0.5);
+          ctx.lineTo(curSize * 0.5, -curSize * 0.2);
+          ctx.lineTo(0, curSize * 0.6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+        ctx.restore();
+      }
 
       animId = requestAnimationFrame(render);
     };
@@ -99,73 +143,57 @@ export function StandardVisualScene({
       window.removeEventListener('resize', handleResize);
       cancelAnimationFrame(animId);
     };
-  }, [mouse.x, mouse.y]);
+  }, [mouse.x, mouse.y, scrollProgress]);
 
-  // Section milestone calculation
   const p = Math.min(Math.max(scrollProgress, 0), 1);
 
-  // Avatar framing offset across sections
   let avatarTargetXPercent = 0;
   let avatarTargetScale = 1.0;
+  let avatarOpacity = 1.0;
 
-  if (p < 0.18) {
-    // 1. HOME: Center-right presentation
+  if (p < 0.14) {
     avatarTargetXPercent = 14;
     avatarTargetScale = 1.0;
-  } else if (p < 0.40) {
-    // 2. ABOUT: Shifts left to leave room for bio
-    const t = (p - 0.18) / (0.40 - 0.18);
-    avatarTargetXPercent = 14 - 32 * t;
+  } else if (p < 0.38) {
+    const t = (p - 0.14) / (0.38 - 0.14);
+    avatarTargetXPercent = 14 - 34 * t;
     avatarTargetScale = 0.98;
   } else if (p < 0.65) {
-    // 3. SKILLS: Shifts right to showcase skills cards
-    const t = (p - 0.40) / (0.65 - 0.40);
-    avatarTargetXPercent = -18 + 36 * t;
+    const t = (p - 0.38) / (0.65 - 0.38);
+    avatarTargetXPercent = -20 + 38 * t;
     avatarTargetScale = 0.98;
-  } else if (p < 0.85) {
-    // 4. PROJECTS: Shifts left for project cards
-    const t = (p - 0.65) / (0.85 - 0.65);
-    avatarTargetXPercent = 18 - 34 * t;
+  } else if (p < 0.84) {
+    const t = (p - 0.65) / (0.84 - 0.65);
+    avatarTargetXPercent = 18 - 36 * t;
     avatarTargetScale = 1.0;
   } else {
-    // 5. CONNECT: Recenter
-    const t = (p - 0.85) / (1.0 - 0.85);
-    avatarTargetXPercent = -16 * (1 - t);
-    avatarTargetScale = 1.02;
+    avatarTargetXPercent = 0;
+    avatarTargetScale = 0.88;
+    avatarOpacity = 0.5;
   }
 
-  // Subtle breathing idle animation
   const breathY = Math.sin(time * 1.5) * 4;
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#07090e]">
-      {/* 1. LAYER: Refined Studio Lighting Rig (Responsive to Mouse Parallax) */}
+    <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden select-none bg-[#ffffff]">
+      {/* Refined Studio Ambient Glow for White Theme */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Key Slate/Blue Ambient Studio Light */}
         <div
-          className="absolute rounded-full blur-[120px] pointer-events-none transition-transform duration-500 ease-out"
+          className="absolute rounded-full blur-[140px] pointer-events-none transition-transform duration-500 ease-out"
           style={{
-            width: 'clamp(380px, 45vw, 680px)',
-            height: 'clamp(380px, 45vw, 680px)',
+            width: 'clamp(400px, 50vw, 750px)',
+            height: 'clamp(400px, 50vw, 750px)',
             top: '20%',
             left: '50%',
             transform: `translate(calc(-50% + ${mouse.x * 40}px), calc(-50% + ${mouse.y * 25}px))`,
-            background: 'radial-gradient(circle, rgba(100, 127, 168, 0.22) 0%, rgba(10, 14, 26, 0.05) 60%, transparent 80%)',
-          }}
-        />
-
-        {/* Low Floor Fill */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-[45vh] pointer-events-none"
-          style={{
-            background: 'radial-gradient(ellipse at 50% 100%, rgba(15, 20, 32, 0.6) 0%, transparent 70%)',
+            background: 'radial-gradient(circle, rgba(226, 232, 240, 0.6) 0%, rgba(248, 250, 252, 0.2) 60%, transparent 80%)',
           }}
         />
       </div>
 
-      {/* 2. LAYER: Perspective 3D Floor Grid with Horizon Fade */}
+      {/* Perspective Floor Grid in Soft Platinum */}
       <div
-        className="absolute inset-x-0 bottom-0 h-[38vh] overflow-hidden opacity-20 pointer-events-none"
+        className="absolute inset-x-0 bottom-0 h-[38vh] overflow-hidden opacity-30 pointer-events-none"
         style={{ perspective: '600px' }}
       >
         <div
@@ -173,26 +201,26 @@ export function StandardVisualScene({
           style={{
             transform: `rotateX(68deg) translateZ(0) translateY(${mouse.y * 8}px) translateX(${mouse.x * -12}px)`,
             backgroundImage: `
-              linear-gradient(to right, rgba(148, 163, 184, 0.15) 1px, transparent 1px),
-              linear-gradient(to bottom, rgba(148, 163, 184, 0.15) 1px, transparent 1px)
+              linear-gradient(to right, rgba(148, 163, 184, 0.2) 1px, transparent 1px),
+              linear-gradient(to bottom, rgba(148, 163, 184, 0.2) 1px, transparent 1px)
             `,
             backgroundSize: '48px 48px',
-            maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 75%)',
-            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 75%)',
+            maskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%)',
+            WebkitMaskImage: 'linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0) 80%)',
           }}
         />
       </div>
 
-      {/* 3. LAYER: Ambient Dust Particle Canvas */}
+      {/* Ambient Micro-Dust Canvas */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 pointer-events-none opacity-80"
       />
 
-      {/* 4. LAYER: Avatar Character Stage */}
+      {/* Avatar Character Stage */}
       <div
         className="absolute inset-0 flex items-center justify-center pointer-events-none"
-        style={{ perspective: '1000px' }}
+        style={{ perspective: '1000px', opacity: avatarOpacity }}
       >
         <div
           className="relative transition-all duration-700 ease-out flex items-center justify-center"
@@ -208,20 +236,18 @@ export function StandardVisualScene({
             height: 'clamp(420px, 56vh, 720px)',
           }}
         >
-          {/* High-Resolution Avatar Portrait Visual */}
           <img
             src="/reference_avatar.png"
             alt="Karri Ganesh Ram Kiran Reddy Avatar"
-            className="w-full h-full object-contain filter drop-shadow-[0_20px_45px_rgba(0,0,0,0.85)]"
+            className="w-full h-full object-contain filter drop-shadow-[0_20px_35px_rgba(0,0,0,0.18)]"
             style={{
-              maskImage: 'linear-gradient(to bottom, black 0%, black 84%, transparent 100%)',
-              WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 84%, transparent 100%)',
+              maskImage: 'linear-gradient(to bottom, black 0%, black 85%, transparent 100%)',
+              WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 85%, transparent 100%)',
             }}
           />
 
-          {/* Floor Shadow */}
           <div
-            className="absolute bottom-2 inset-x-12 h-8 rounded-full blur-md bg-black/70 pointer-events-none"
+            className="absolute bottom-2 inset-x-12 h-8 rounded-full blur-md bg-neutral-900/10 pointer-events-none"
           />
         </div>
       </div>

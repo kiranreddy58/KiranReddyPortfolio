@@ -1,12 +1,14 @@
-import React, { useRef, useState, useCallback } from 'react';
+import React, { useRef, useState, useCallback, useEffect } from 'react';
 
-interface InteractiveCardProps {
+export interface InteractiveCardProps {
   children: React.ReactNode;
   className?: string;
   glowColor?: string;
   maxTilt?: number;
   scale?: number;
   isMovable?: boolean;
+  floatDelay?: number;
+  floatIntensity?: number;
   onClick?: () => void;
   style?: React.CSSProperties;
 }
@@ -14,10 +16,12 @@ interface InteractiveCardProps {
 export function InteractiveCard({
   children,
   className = '',
-  glowColor = 'rgba(148, 163, 184, 0.18)',
+  glowColor = 'rgba(200, 109, 81, 0.1)',
   maxTilt = 4.0,
   scale = 1.015,
   isMovable = true,
+  floatDelay = 0,
+  floatIntensity = 4,
   onClick,
   style = {},
 }: InteractiveCardProps) {
@@ -26,10 +30,28 @@ export function InteractiveCard({
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [spotlightPos, setSpotlightPos] = useState({ x: 0, y: 0 });
 
-  // Draggable physics state
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0, initialX: 0, initialY: 0 });
+
+  const [ambientFloatY, setAmbientFloatY] = useState(0);
+
+  useEffect(() => {
+    let animId: number;
+    const start = performance.now();
+    const tick = (now: number) => {
+      if (!isHovered && !isDragging) {
+        const elapsed = (now - start) / 1000;
+        const y = Math.sin(elapsed * 1.5 + floatDelay) * floatIntensity;
+        setAmbientFloatY(y);
+      } else {
+        setAmbientFloatY(0);
+      }
+      animId = requestAnimationFrame(tick);
+    };
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
+  }, [isHovered, isDragging, floatDelay, floatIntensity]);
 
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current || isDragging) return;
@@ -58,9 +80,7 @@ export function InteractiveCard({
     setTilt({ x: 0, y: 0 });
   };
 
-  // Pointer drag listeners for 100% movable cards
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    // If clicking an interactive button or link, don't hijack drag
     const target = e.target as HTMLElement;
     if (target.tagName === 'A' || target.tagName === 'BUTTON' || target.closest('a') || target.closest('button')) {
       return;
@@ -103,7 +123,7 @@ export function InteractiveCard({
       onPointerDown={handlePointerDown}
       style={{
         transform: `
-          translate3d(${dragOffset.x}px, ${dragOffset.y}px, 0px)
+          translate3d(${dragOffset.x}px, ${dragOffset.y + (isHovered ? -5 : ambientFloatY)}px, 0px)
           perspective(1000px)
           rotateX(${tilt.x}deg)
           rotateY(${tilt.y}deg)
@@ -112,36 +132,28 @@ export function InteractiveCard({
         transition: isDragging
           ? 'none'
           : isHovered
-          ? 'transform 120ms ease-out, border-color 250ms ease, box-shadow 250ms ease'
-          : 'transform 500ms cubic-bezier(0.2, 0.9, 0.3, 1), border-color 400ms ease, box-shadow 400ms ease',
+          ? 'transform 140ms ease-out, border-color 250ms ease, box-shadow 300ms ease'
+          : 'transform 450ms cubic-bezier(0.2, 0.9, 0.3, 1), border-color 400ms ease, box-shadow 400ms ease',
         ...style,
       }}
-      className={`relative overflow-hidden rounded-2xl glass-panel border select-none transition-all ${
+      className={`relative overflow-hidden rounded-2xl border select-none transition-all ${
         isDragging
-          ? 'cursor-grabbing border-slate-400/80 shadow-[0_20px_50px_rgba(0,0,0,0.7)] z-30'
+          ? 'cursor-grabbing border-[#C86D51] shadow-[0_24px_50px_rgba(200,109,81,0.18)] z-30'
           : isMovable
           ? 'cursor-grab'
           : 'cursor-default'
       } ${
         isHovered
-          ? 'border-white/25 shadow-[0_16px_40px_-10px_rgba(0,0,0,0.6)] bg-[#0d1017]/92'
-          : 'border-white/10 bg-[#090b10]/80 shadow-lg'
+          ? 'border-[#C86D51]/60 shadow-[0_16px_36px_-6px_rgba(200,109,81,0.12)] bg-white/45 backdrop-blur-md'
+          : 'border-[#EAE5DC]/80 bg-white/20 shadow-[0_4px_20px_-2px_rgba(40,30,20,0.03)] backdrop-blur-sm'
       } ${className}`}
     >
-      {/* Specular Radial Cursor Spotlight */}
+      {/* Specular Warm Terracotta Spotlight */}
       <div
         className="pointer-events-none absolute inset-0 transition-opacity duration-300"
         style={{
           opacity: isHovered ? 1 : 0,
-          background: `radial-gradient(400px circle at ${spotlightPos.x}px ${spotlightPos.y}px, ${glowColor}, transparent 75%)`,
-        }}
-      />
-
-      {/* Subtle Metallic Edge Highlight Gradient */}
-      <div
-        className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 hover:opacity-100 transition-opacity duration-400"
-        style={{
-          background: 'linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%, rgba(148,163,184,0.08) 100%)',
+          background: `radial-gradient(450px circle at ${spotlightPos.x}px ${spotlightPos.y}px, ${glowColor}, transparent 70%)`,
         }}
       />
 
@@ -150,3 +162,5 @@ export function InteractiveCard({
     </div>
   );
 }
+
+export default InteractiveCard;

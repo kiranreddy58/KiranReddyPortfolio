@@ -1,18 +1,12 @@
 import { useState } from 'react';
-import { Mail, Linkedin, Github, Send, CheckCircle2, Phone, MapPin, Code, Copy, Check } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Check, Copy, ArrowUpRight } from 'lucide-react';
 import { InteractiveCard } from '../ui/InteractiveCard';
 
 export function ConnectSection() {
-  const [formState, setFormState] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
-
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedPhone, setCopiedPhone] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
 
   const copyToClipboard = (text: string, type: 'email' | 'phone') => {
     navigator.clipboard.writeText(text);
@@ -27,52 +21,50 @@ export function ConnectSection() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-
-    setTimeout(() => {
-      setLoading(false);
-      setSubmitted(true);
-    }, 400);
+    setSent(true);
+    setTimeout(() => setSent(false), 4000);
+    setForm({ name: '', email: '', message: '' });
   };
 
   return (
     <section
       id="connect"
-      className="relative min-h-screen flex flex-col justify-center px-6 py-24 max-w-7xl mx-auto z-10"
+      className="relative min-h-screen flex flex-col justify-center px-6 py-28 max-w-7xl mx-auto z-10"
     >
       {/* Header */}
-      <div className="space-y-3 mb-12">
-        <div className="text-xs font-mono uppercase tracking-widest text-slate-400">
-          Inquiries, Roles &amp; Collaborations
+      <div className="space-y-2 mb-16 border-b border-[#EAE5DC] pb-6">
+        <div className="text-xs font-mono uppercase tracking-[0.2em] text-[#78716C]">
+          INQUIRIES &amp; COLLABORATION
         </div>
-        <h2 className="text-3xl sm:text-5xl font-bold font-display text-white tracking-tight">
-          Get in Touch
+        <h2 className="text-4xl sm:text-6xl font-bold tracking-tight">
+          <span className="font-serif-luxury text-[#1C1917]">LET'S CREATE </span>
+          <span className="font-serif-luxury text-[#C86D51]">SOMETHING GREAT</span>
         </h2>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Left Column: Direct Contact Info & Profiles (All Cards Movable) */}
-        <div className="lg:col-span-5 space-y-5">
-          <p className="text-base text-neutral-300 font-light leading-relaxed">
-            I am open to <span className="text-white font-medium">AI/ML Engineering roles</span>, Generative AI development, full-stack systems engineering, and technical collaborations. Whether you have a project idea, a position opening, or want to explore an intelligent application, feel free to reach out.
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        {/* Left Column: Direct Contacts */}
+        <div className="lg:col-span-5 space-y-4">
+          <p className="text-base text-[#57534E] font-light leading-relaxed">
+            Open for AI/ML Engineering roles, Generative AI systems development, and technical collaborations. Have an opening or a project idea? Let's connect.
           </p>
 
-          <div className="space-y-3">
-            {/* Email Card (Movable) */}
-            <InteractiveCard className="p-4">
+          <div className="space-y-3 pt-2">
+            {/* Email Card */}
+            <InteractiveCard floatDelay={0} floatIntensity={3} className="p-4">
               <div className="flex items-center justify-between">
                 <a
                   href="mailto:kiranreddy0580@gmail.com"
-                  className="flex items-center space-x-3 text-neutral-300 hover:text-white transition-colors"
+                  className="flex items-center space-x-3.5 group"
                 >
-                  <div className="p-2.5 rounded-xl bg-white/5 text-slate-200 border border-white/10">
+                  <div className="p-2.5 rounded-xl bg-[#F2ECE2]/80 border border-[#EAE5DC] text-[#C86D51] group-hover:bg-[#C86D51] group-hover:text-white transition-colors">
                     <Mail className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-neutral-400 uppercase tracking-wider block font-mono">
-                      Email Address
+                    <span className="text-[10px] text-[#78716C] uppercase tracking-wider block font-mono">
+                      Email
                     </span>
-                    <span className="text-xs font-semibold text-white">
+                    <span className="text-sm font-semibold text-[#1C1917] group-hover:text-[#C86D51] transition-colors">
                       kiranreddy0580@gmail.com
                     </span>
                   </div>
@@ -80,193 +72,139 @@ export function ConnectSection() {
 
                 <button
                   onClick={() => copyToClipboard('kiranreddy0580@gmail.com', 'email')}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-400 hover:text-white transition-colors text-xs flex items-center space-x-1 cursor-pointer"
-                  title="Copy email to clipboard"
+                  className="p-2 rounded-lg bg-[#FAF7F2]/80 hover:bg-[#F2ECE2] text-[#78716C] hover:text-[#1C1917] transition-all text-xs cursor-pointer"
+                  title="Copy email address"
                 >
-                  {copiedEmail ? <Check className="w-3.5 h-3.5 text-slate-200" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedEmail ? <Check className="w-3.5 h-3.5 text-[#C86D51]" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </InteractiveCard>
 
-            {/* Phone & WhatsApp Card (Movable) */}
-            <InteractiveCard className="p-4">
+            {/* Phone Card */}
+            <InteractiveCard floatDelay={0.7} floatIntensity={4} className="p-4">
               <div className="flex items-center justify-between">
                 <a
                   href="tel:+916309022739"
-                  className="flex items-center space-x-3 text-neutral-300 hover:text-white transition-colors"
+                  className="flex items-center space-x-3.5 group"
                 >
-                  <div className="p-2.5 rounded-xl bg-white/5 text-slate-200 border border-white/10">
+                  <div className="p-2.5 rounded-xl bg-[#F2ECE2]/80 border border-[#EAE5DC] text-[#C86D51] group-hover:bg-[#C86D51] group-hover:text-white transition-colors">
                     <Phone className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] text-neutral-400 uppercase tracking-wider block font-mono">
+                    <span className="text-[10px] text-[#78716C] uppercase tracking-wider block font-mono">
                       Phone / WhatsApp
                     </span>
-                    <span className="text-xs font-semibold text-white font-mono">
-                      +91 6309022739
+                    <span className="text-sm font-semibold text-[#1C1917] group-hover:text-[#C86D51] transition-colors">
+                      +91 63090 22739
                     </span>
                   </div>
                 </a>
 
                 <button
                   onClick={() => copyToClipboard('+916309022739', 'phone')}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/15 text-neutral-400 hover:text-white transition-colors text-xs flex items-center space-x-1 cursor-pointer"
-                  title="Copy phone to clipboard"
+                  className="p-2 rounded-lg bg-[#FAF7F2]/80 hover:bg-[#F2ECE2] text-[#78716C] hover:text-[#1C1917] transition-all text-xs cursor-pointer"
+                  title="Copy phone number"
                 >
-                  {copiedPhone ? <Check className="w-3.5 h-3.5 text-slate-200" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedPhone ? <Check className="w-3.5 h-3.5 text-[#C86D51]" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
             </InteractiveCard>
 
-            {/* Location Card (Movable) */}
-            <InteractiveCard className="p-4">
-              <div className="flex items-center space-x-3 text-neutral-300">
-                <div className="p-2.5 rounded-xl bg-white/5 text-slate-200 border border-white/10">
-                  <MapPin className="w-4 h-4" />
+            {/* Location & Social */}
+            <InteractiveCard floatDelay={1.4} floatIntensity={3} className="p-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3.5">
+                  <div className="p-2.5 rounded-xl bg-[#F2ECE2]/80 border border-[#EAE5DC] text-[#C86D51]">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-[#78716C] uppercase tracking-wider block font-mono">
+                      Location
+                    </span>
+                    <span className="text-sm font-semibold text-[#1C1917]">
+                      Visakhapatnam, India
+                    </span>
+                  </div>
                 </div>
-                <div>
-                  <span className="text-[10px] text-neutral-400 uppercase tracking-wider block font-mono">
-                    Base Location
-                  </span>
-                  <span className="text-xs font-semibold text-white">
-                    West Godavari / Visakhapatnam, Andhra Pradesh, India
-                  </span>
-                </div>
-              </div>
-            </InteractiveCard>
 
-            {/* Profiles Links (Movable) */}
-            <InteractiveCard className="p-4">
-              <span className="text-[10px] text-neutral-400 uppercase tracking-wider block font-mono mb-2.5">
-                Professional Profiles
-              </span>
-              <div className="grid grid-cols-3 gap-2 text-center">
                 <a
                   href="https://www.linkedin.com/in/karri-ganesh-ram-kiran-reddy-92589a325/"
                   target="_blank"
                   rel="noreferrer"
-                  className="p-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/30 hover:bg-white/10 text-neutral-300 hover:text-white transition-all text-xs flex flex-col items-center space-y-1"
+                  className="p-2 rounded-lg bg-[#FAF7F2]/80 hover:bg-[#F2ECE2] text-[#78716C] hover:text-[#C86D51] transition-all"
                 >
-                  <Linkedin className="w-4 h-4 text-blue-400" />
-                  <span className="text-[10px] font-mono">LinkedIn</span>
-                </a>
-
-                <a
-                  href="https://github.com/kiranreddy58"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/30 hover:bg-white/10 text-neutral-300 hover:text-white transition-all text-xs flex flex-col items-center space-y-1"
-                >
-                  <Github className="w-4 h-4 text-white" />
-                  <span className="text-[10px] font-mono">GitHub</span>
-                </a>
-
-                <a
-                  href="https://leetcode.com/u/kiranreddy08/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="p-2 rounded-xl bg-white/[0.04] border border-white/10 hover:border-white/30 hover:bg-white/10 text-neutral-300 hover:text-white transition-all text-xs flex flex-col items-center space-y-1"
-                >
-                  <Code className="w-4 h-4 text-amber-400" />
-                  <span className="text-[10px] font-mono">LeetCode</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </a>
               </div>
             </InteractiveCard>
           </div>
         </div>
 
-        {/* Right Column: Direct Message Form (Movable) */}
+        {/* Right Column: Inquiry Form in Semi-transparent Frosted Glass */}
         <div className="lg:col-span-7">
-          <InteractiveCard className="p-7">
-            {submitted ? (
-              <div className="py-12 flex flex-col items-center text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <h3 className="text-xl font-bold font-display text-white">
-                  Message Sent Successfully
-                </h3>
-                <p className="text-xs text-neutral-400 font-light max-w-md">
-                  Thank you for reaching out. I have received your message and will reply to your email promptly.
-                </p>
-                <button
-                  onClick={() => setSubmitted(false)}
-                  className="mt-4 px-5 py-2 rounded-full glass-panel border border-white/15 text-xs text-neutral-300 hover:text-white transition-colors cursor-pointer"
-                >
-                  Send Another Message
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-1 mb-2">
-                  <h3 className="text-lg font-bold font-display text-white">
-                    Send Direct Message
-                  </h3>
-                  <p className="text-xs text-neutral-400 font-light">
-                    Direct channel to Karri Ganesh Ram Kiran Reddy.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider block">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formState.name}
-                      onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      placeholder="Your Name"
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-white/30 transition-colors"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider block">
-                      Your Email
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={formState.email}
-                      onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      placeholder="your.email@example.com"
-                      className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-white/30 transition-colors"
-                    />
-                  </div>
-                </div>
-
+          <InteractiveCard floatDelay={0.5} floatIntensity={4} className="p-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-[11px] font-mono text-neutral-400 uppercase tracking-wider block">
-                    Message
+                  <label className="text-xs font-mono uppercase tracking-wider text-[#78716C]">
+                    Your Name
                   </label>
-                  <textarea
+                  <input
+                    type="text"
                     required
-                    rows={4}
-                    value={formState.message}
-                    onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    placeholder="Tell me about your project, team, or opportunity..."
-                    className="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/10 text-white placeholder-neutral-500 text-xs focus:outline-none focus:border-white/30 transition-colors resize-none"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Alex Morgan"
+                    className="w-full px-4 py-3 rounded-xl bg-white/40 border border-[#EAE5DC] text-[#1C1917] text-sm placeholder:text-[#A8A29E] focus:outline-none focus:border-[#C86D51] focus:bg-white/70 transition-all"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md cursor-pointer flex items-center justify-center space-x-2"
-                >
-                  {loading ? (
-                    <span>Sending...</span>
-                  ) : (
-                    <>
-                      <span>Send Message</span>
-                      <Send className="w-3.5 h-3.5" />
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
+                <div className="space-y-1.5">
+                  <label className="text-xs font-mono uppercase tracking-wider text-[#78716C]">
+                    Email Address
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="alex@company.com"
+                    className="w-full px-4 py-3 rounded-xl bg-white/40 border border-[#EAE5DC] text-[#1C1917] text-sm placeholder:text-[#A8A29E] focus:outline-none focus:border-[#C86D51] focus:bg-white/70 transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-mono uppercase tracking-wider text-[#78716C]">
+                  Message
+                </label>
+                <textarea
+                  required
+                  rows={4}
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  placeholder="Tell me about your role, project, or vision..."
+                  className="w-full px-4 py-3 rounded-xl bg-white/40 border border-[#EAE5DC] text-[#1C1917] text-sm placeholder:text-[#A8A29E] focus:outline-none focus:border-[#C86D51] focus:bg-white/70 transition-all resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-4 rounded-xl bg-[#1C1917] hover:bg-[#C86D51] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md hover:shadow-lg hover:scale-[1.01] active:scale-[0.99] cursor-pointer flex items-center justify-center space-x-2"
+              >
+                {sent ? (
+                  <>
+                    <Check className="w-4 h-4 text-emerald-400" />
+                    <span>Message Sent</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Send Inquiry</span>
+                    <Send className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </form>
           </InteractiveCard>
         </div>
       </div>

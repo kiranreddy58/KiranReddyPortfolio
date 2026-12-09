@@ -6,7 +6,6 @@ export function CustomCursor() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Only enable custom cursor for non-touch devices
     if (window.matchMedia('(pointer: coarse)').matches) return;
 
     const onMouseMove = (e: MouseEvent) => {
@@ -47,19 +46,21 @@ export function CustomCursor() {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 overflow-hidden hidden sm:block">
-      {/* Outer subtle ring */}
+      {/* Outer terracotta ring */}
       <div
-        className={`fixed -translate-x-1/2 -translate-y-1/2 rounded-full border border-slate-400/40 transition-transform duration-150 ease-out ${
-          isPointer ? 'w-10 h-10 scale-125 border-white/60 bg-white/10' : 'w-7 h-7 scale-100'
+        className={`fixed -translate-x-1/2 -translate-y-1/2 rounded-full border transition-transform duration-150 ease-out ${
+          isPointer
+            ? 'w-10 h-10 scale-125 border-[#C86D51] bg-[#C86D51]/10'
+            : 'w-7 h-7 scale-100 border-[#C86D51]/45'
         }`}
         style={{
           left: `${pos.x}px`,
           top: `${pos.y}px`,
         }}
       />
-      {/* Inner pinpoint dot */}
+      {/* Inner terracotta pinpoint dot */}
       <div
-        className="fixed w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white transition-opacity duration-100"
+        className="fixed w-1.5 h-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C86D51] transition-opacity duration-100"
         style={{
           left: `${pos.x}px`,
           top: `${pos.y}px`,
