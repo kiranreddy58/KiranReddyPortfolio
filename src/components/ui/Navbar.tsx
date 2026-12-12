@@ -33,6 +33,11 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           <div className="w-9 h-9 rounded-xl bg-[#C86D51] text-white flex items-center justify-center font-display font-bold text-xs shadow-md transition-colors group-hover:bg-[#1C1917]">
             KR
           </div>
+          <img
+            src="/reference_avatar.png"
+            alt="Kiran Reddy"
+            className="w-9 h-9 rounded-full object-cover border border-[#EAE5DC] bg-[#F2ECE2] shadow-sm"
+          />
           <div className="flex flex-col">
             <span className="text-sm font-bold tracking-wide text-[#1C1917] font-serif-luxury group-hover:text-[#C86D51] transition-colors">
               KIRAN REDDY
