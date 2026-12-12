@@ -30,13 +30,10 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           onClick={() => handleNavClick('home')}
           className="text-left group cursor-pointer flex items-center space-x-3 transition-transform duration-300 hover:scale-105"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#C86D51] text-white flex items-center justify-center font-display font-bold text-xs shadow-md transition-colors group-hover:bg-[#1C1917]">
-            KR
-          </div>
           <img
             src="/reference_avatar.png"
             alt="Kiran Reddy"
-            className="w-9 h-9 rounded-full object-cover border border-[#EAE5DC] bg-[#F2ECE2] shadow-sm"
+            className="w-9 h-9 rounded-full object-cover border border-[#EAE5DC] bg-[#F2ECE2] shadow-sm transition-transform group-hover:scale-105"
           />
           <div className="flex flex-col">
             <span className="text-sm font-bold tracking-wide text-[#1C1917] font-serif-luxury group-hover:text-[#C86D51] transition-colors">
