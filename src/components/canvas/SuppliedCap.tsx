@@ -52,8 +52,6 @@ export const SuppliedCap = forwardRef<THREE.Group, SuppliedCapProps>(
         if ((child as THREE.Mesh).isMesh) {
           const mesh = child as THREE.Mesh;
           mesh.material = mat;
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
           // Ensure second set of UVs exists for AO map if needed
           if (mesh.geometry && !mesh.geometry.attributes.uv2 && mesh.geometry.attributes.uv) {
             mesh.geometry.setAttribute('uv2', mesh.geometry.attributes.uv);
@@ -61,7 +59,13 @@ export const SuppliedCap = forwardRef<THREE.Group, SuppliedCapProps>(
         }
       });
       return { clonedScene: clone, capMaterial: mat };
-    }, [gltf, textures, opacity]);
+    }, [gltf, textures]);
+
+    useEffect(() => {
+      return () => {
+        capMaterial.dispose();
+      };
+    }, [capMaterial]);
 
     // Smoothly update material opacity when prop changes
     useEffect(() => {

@@ -30,9 +30,6 @@ export function LightingRig({ intensityMultiplier = 1 }: LightingRigProps) {
         position={[3.0, 4.0, 4.0]}
         intensity={2.4 * intensityMultiplier}
         color="#ffffff"
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-bias={-0.0001}
       />
 
       {/* Warm Soft Fill Light */}

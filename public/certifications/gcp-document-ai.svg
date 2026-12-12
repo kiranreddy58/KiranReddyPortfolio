@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="gcpDocGrad" x1="12" y1="10" x2="108" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A73E8"/>
+      <stop offset="100%" stop-color="#174EA6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#gcpDocGrad)" stroke="#D2E3FC" stroke-width="2.5"/>
+  <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <path d="M44 35h22l10 10v30a3 3 0 0 1-3 3H44a3 3 0 0 1-3-3V38a3 3 0 0 1 3-3z" fill="rgba(255,255,255,0.16)" stroke="#FFFFFF" stroke-width="2"/>
+  <path d="M66 35v10h10" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="48" y1="56" x2="69" y2="56" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+  <line x1="48" y1="64" x2="64" y2="64" stroke="#D2E3FC" stroke-width="2" stroke-linecap="round"/>
+  <text x="60" y="94" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.8">DOCUMENT AI</text>
+</svg>

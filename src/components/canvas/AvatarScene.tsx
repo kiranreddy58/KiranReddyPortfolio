@@ -1,7 +1,6 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { VSplatAvatar } from './VSplatAvatar';
 import { SuppliedCap } from './SuppliedCap';
 import { CapShatterPieces } from './CapShatterPieces';
 import { LightingRig } from './LightingRig';
@@ -9,21 +8,17 @@ import { DustParticles } from './DustParticles';
 import { FloorGrid } from './FloorGrid';
 
 interface AvatarSceneProps {
-  scrollProgress: number; // 0 to 1
-  mouse: { x: number; y: number };
+  scrollProgressRef: MutableRefObject<number>; // 0 to 1
+  mouseRef: MutableRefObject<{ x: number; y: number }>;
 }
 
 export function AvatarScene({
-  scrollProgress,
-  mouse,
+  scrollProgressRef,
+  mouseRef,
 }: AvatarSceneProps) {
-  const avatarGroupRef = useRef<THREE.Group>(null);
   const capRef = useRef<THREE.Group>(null);
-
-  const headTransformRef = useRef({
-    pos: new THREE.Vector3(0, 0.68, 0.05),
-    rot: new THREE.Euler(0, 0, 0),
-  });
+  const capOpacityRef = useRef(1);
+  const shatterProgressRef = useRef(0);
 
   const [capOpacity, setCapOpacity] = useState(1);
   const [shatterProgress, setShatterProgress] = useState(0);
@@ -37,79 +32,13 @@ export function AvatarScene({
     scale: 4.5,
   });
 
-  const handleHeadTransform = (pos: THREE.Vector3, rot: THREE.Euler) => {
-    headTransformRef.current.pos.copy(pos);
-    headTransformRef.current.rot.copy(rot);
-  };
-
   useFrame((state, delta) => {
     const time = state.clock.getElapsedTime();
-    const p = THREE.MathUtils.clamp(scrollProgress, 0, 1);
+    const p = THREE.MathUtils.clamp(scrollProgressRef.current, 0, 1);
+    const mouse = mouseRef.current;
 
     // -------------------------------------------------------------
-    // 1. Avatar Framing Across Sections
-    // -------------------------------------------------------------
-    if (avatarGroupRef.current) {
-      let avatarTargetX = 0.45;
-      let avatarTargetZ = -0.15;
-      let avatarTargetScale = 0.95;
-
-      if (p < 0.16) {
-        avatarTargetX = 0.50;
-        avatarTargetZ = -0.10;
-        avatarTargetScale = 0.95;
-      } else if (p < 0.40) {
-        avatarTargetX = -0.70;
-        avatarTargetZ = -0.20;
-        avatarTargetScale = 0.90;
-      } else if (p < 0.65) {
-        avatarTargetX = 0.70;
-        avatarTargetZ = -0.15;
-        avatarTargetScale = 0.90;
-      } else if (p < 0.84) {
-        avatarTargetX = -0.60;
-        avatarTargetZ = -0.25;
-        avatarTargetScale = 0.90;
-      } else {
-        avatarTargetX = 0.0;
-        avatarTargetZ = -0.45;
-        avatarTargetScale = 0.80;
-      }
-
-      avatarGroupRef.current.position.x = THREE.MathUtils.damp(
-        avatarGroupRef.current.position.x,
-        avatarTargetX,
-        4.0,
-        delta
-      );
-      avatarGroupRef.current.position.z = THREE.MathUtils.damp(
-        avatarGroupRef.current.position.z,
-        avatarTargetZ,
-        4.0,
-        delta
-      );
-      avatarGroupRef.current.scale.x = THREE.MathUtils.damp(
-        avatarGroupRef.current.scale.x,
-        avatarTargetScale,
-        3.0,
-        delta
-      );
-      avatarGroupRef.current.scale.y = THREE.MathUtils.damp(
-        avatarGroupRef.current.scale.y,
-        avatarTargetScale,
-        3.0,
-        delta
-      );
-      avatarGroupRef.current.scale.z = THREE.MathUtils.damp(
-        avatarGroupRef.current.scale.z,
-        avatarTargetScale,
-        3.0,
-        delta
-      );
-    }
-
-    // -------------------------------------------------------------
-    // 2. Continuous Physical 3D Cap Movement from Home to Contact
+    // 1. Continuous Physical 3D Cap Movement from About to Contact
     // -------------------------------------------------------------
     if (capRef.current) {
       let targetPosX = 0.80;
@@ -125,17 +54,16 @@ export function AvatarScene({
       let currentShatter = 0.0;
 
       if (p < 0.16) {
-        // [HOME SECTION]: Cap floats prominently as an object right in the hero area
-        targetPosX = 0.82 + Math.sin(time * 1.1) * 0.06;
-        targetPosY = 0.12 + Math.cos(time * 1.3) * 0.08;
+        // [HOME SECTION]: Cap is hidden in the starting view; only the avatar is shown
+        capRef.current.visible = false;
+        targetPosX = 0.82;
+        targetPosY = 0.12;
         targetPosZ = 1.05;
-        targetRotX = 0.18 + Math.sin(time * 0.8) * 0.12;
-        targetRotY = time * 0.55;
-        targetRotZ = -0.12 + Math.cos(time * 0.9) * 0.08;
         targetScale = 1.65;
-        currentOpacity = 1.0;
+        currentOpacity = 0.0;
         currentShatter = 0.0;
       } else if (p < 0.85) {
+        capRef.current.visible = true;
         // [SCROLLING: TRAVELING LIKE A PHYSICAL 3D OBJECT ALL OVER WEBSITE]
         let flightX = 0;
         let flightY = 0;
@@ -233,24 +161,13 @@ export function AvatarScene({
 
       capRef.current.scale.set(targetScale, targetScale, targetScale);
 
-      // Directly update mesh material opacity on cap ref
-      capRef.current.traverse((child) => {
-        if ((child as THREE.Mesh).isMesh) {
-          const mesh = child as THREE.Mesh;
-          if (mesh.material) {
-            const mat = mesh.material as THREE.MeshStandardMaterial;
-            mat.transparent = true;
-            mat.opacity = currentOpacity;
-            mat.depthWrite = currentOpacity > 0.4;
-          }
-        }
-      });
-
-      if (Math.abs(capOpacity - currentOpacity) > 0.03) {
+      if (Math.abs(capOpacityRef.current - currentOpacity) > 0.03) {
+        capOpacityRef.current = currentOpacity;
         setCapOpacity(currentOpacity);
       }
 
-      if (Math.abs(shatterProgress - currentShatter) > 0.01) {
+      if (Math.abs(shatterProgressRef.current - currentShatter) > 0.01) {
+        shatterProgressRef.current = currentShatter;
         setShatterProgress(currentShatter);
         setShatterTransform({
           position: [capRef.current.position.x, capRef.current.position.y, capRef.current.position.z],
@@ -273,15 +190,10 @@ export function AvatarScene({
   return (
     <>
       <LightingRig intensityMultiplier={1.05} />
-      <DustParticles count={65} />
+      <DustParticles count={35} />
       <FloorGrid />
 
-      {/* Main Avatar Character Container */}
-      <group ref={avatarGroupRef} name="AVATAR_ROOT_STAGE">
-        <VSplatAvatar mouse={mouse} onHeadTransform={handleHeadTransform} />
-      </group>
-
-      {/* 3D Storytelling Cap Object Moving from Home to Contact */}
+      {/* 3D Storytelling Cap Object Moving from About to Contact */}
       <SuppliedCap
         ref={capRef}
         isFloating={true}

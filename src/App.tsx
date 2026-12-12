@@ -17,43 +17,43 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [isLoading, setIsLoading] = useState(true);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState('home');
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
+  const scrollProgressRef = useRef(0);
+  const mouseRef = useRef({ x: 0, y: 0 });
 
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 1. Mouse tracking normalized [-1, 1]
+  // 1. Mouse tracking normalized [-1, 1] without triggering React re-renders
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
-      const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = -(e.clientY / window.innerHeight) * 2 + 1;
-      setMouse({ x, y });
+      mouseRef.current.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseRef.current.y = -(e.clientY / window.innerHeight) * 2 + 1;
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  // 2. Scroll and Section Detection
+  // 2. Scroll and Accurate Section Detection
   useEffect(() => {
+    const sectionIds = ['home', 'about', 'skills', 'projects', 'connect'];
+
     const updateScrollMetrics = () => {
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       if (maxScroll <= 0) return;
       const progress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-      setScrollProgress(progress);
+      scrollProgressRef.current = progress;
 
-      if (progress < 0.18) {
-        setActiveSection('home');
-      } else if (progress < 0.40) {
-        setActiveSection('about');
-      } else if (progress < 0.65) {
-        setActiveSection('skills');
-      } else if (progress < 0.85) {
-        setActiveSection('projects');
-      } else {
-        setActiveSection('connect');
+      const triggerY = window.innerHeight * 0.42;
+      let nextSection = 'home';
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          nextSection = id;
+        }
       }
+
+      setActiveSection((prev) => (prev === nextSection ? prev : nextSection));
     };
 
     window.addEventListener('scroll', updateScrollMetrics, { passive: true });
@@ -89,8 +89,8 @@ export function App() {
 
       {/* Persistent 3D Upper-Body Avatar & Storytelling Cap Canvas */}
       <PortfolioCanvas
-        scrollProgress={scrollProgress}
-        mouse={mouse}
+        scrollProgressRef={scrollProgressRef}
+        mouseRef={mouseRef}
       />
 
       {/* Top Clean Minimal Navbar */}
@@ -100,7 +100,7 @@ export function App() {
       />
 
       {/* 5 Main Portfolio Sections */}
-      <main className="relative z-10 space-y-24">
+      <main className="relative z-10 space-y-12 sm:space-y-24">
         <HomeSection
           onExploreWork={() => handleNavigate('projects')}
           onContact={() => handleNavigate('connect')}

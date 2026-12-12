@@ -28,7 +28,7 @@ export function CapShatterPieces({
   const meshGroupRef = useRef<THREE.Group>(null);
   const sparkPointsRef = useRef<THREE.Points>(null);
 
-  const shardCount = 88;
+  const shardCount = 48;
   const shards: ShardData[] = useMemo(() => {
     const list: ShardData[] = [];
     for (let i = 0; i < shardCount; i++) {
@@ -112,7 +112,7 @@ export function CapShatterPieces({
 
   // Sparkling Ember Particle Cloud
   const sparkData = useMemo(() => {
-    const count = 95;
+    const count = 48;
     const positions = new Float32Array(count * 3);
     const velocities: THREE.Vector3[] = [];
 
@@ -205,7 +205,6 @@ export function CapShatterPieces({
             key={idx}
             geometry={geometries[shard.geometryType]}
             material={shardMaterial}
-            castShadow
           />
         ))}
       </group>

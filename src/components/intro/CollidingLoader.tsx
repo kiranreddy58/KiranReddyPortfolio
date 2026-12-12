@@ -13,6 +13,7 @@ interface LetterConfig {
 }
 
 export function CollidingLoader({ onComplete }: CollidingLoaderProps) {
+  const [hasStarted, setHasStarted] = useState(false);
   const [phase, setPhase] = useState<'incoming' | 'collided' | 'settled' | 'exiting'>('incoming');
   const [bounceActive, setBounceActive] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -61,7 +62,7 @@ export function CollidingLoader({ onComplete }: CollidingLoaderProps) {
       const centerY = canvas.height / 2;
       const sparkColors = ['#C86D51', '#DF8265', '#B85D42', '#1C1917', '#E5A08C', '#FAF7F2'];
 
-      for (let i = 0; i < 90; i++) {
+      for (let i = 0; i < 45; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = Math.random() * 9 + 3.5;
         sparks.push({
@@ -96,8 +97,6 @@ export function CollidingLoader({ onComplete }: CollidingLoaderProps) {
         ctx.save();
         ctx.globalAlpha = s.alpha;
         ctx.fillStyle = s.color;
-        ctx.shadowColor = s.color;
-        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
         ctx.fill();
@@ -120,31 +119,36 @@ export function CollidingLoader({ onComplete }: CollidingLoaderProps) {
 
     animId = requestAnimationFrame(render);
 
-    // Extended timeline: letters travel gracefully, collide with impact, bounce, and give ample time to appreciate
-    // 1. Letters collide at 1450ms
+    // Extended timeline: letters travel from corners, collide with impact, bounce, and settle smoothly
+    const tStart = setTimeout(() => {
+      setHasStarted(true);
+    }, 60);
+
+    // 1. Letters collide at 2400ms
     const tCollide = setTimeout(() => {
       setPhase('collided');
       setBounceActive(true);
       triggerSparks();
-    }, 1450);
+    }, 2400);
 
-    // 2. Bounce settles at 2100ms
+    // 2. Bounce settles at 3500ms
     const tSettle = setTimeout(() => {
       setPhase('settled');
       setBounceActive(false);
-    }, 2100);
+    }, 3500);
 
-    // 3. Begin smooth exit at 3400ms
+    // 3. Begin smooth exit at 5600ms
     const tExit = setTimeout(() => {
       setPhase('exiting');
-    }, 3400);
+    }, 5600);
 
-    // 4. Complete at 3900ms
+    // 4. Complete at 6400ms
     const tComplete = setTimeout(() => {
       onComplete();
-    }, 3900);
+    }, 6400);
 
     return () => {
+      clearTimeout(tStart);
       clearTimeout(tCollide);
       clearTimeout(tSettle);
       clearTimeout(tExit);
@@ -186,7 +190,7 @@ export function CollidingLoader({ onComplete }: CollidingLoaderProps) {
               return <div key={idx} className="w-4 sm:w-6" />;
             }
 
-            const isArrived = phase !== 'incoming';
+            const isArrived = hasStarted || phase !== 'incoming';
 
             return (
               <span
@@ -196,9 +200,9 @@ export function CollidingLoader({ onComplete }: CollidingLoaderProps) {
                   transform: isArrived
                     ? 'translate3d(0px, 0px, 0px) rotate(0deg) scale(1)'
                     : `translate3d(${item.startX}px, ${item.startY}px, 0px) rotate(${item.startRot}deg) scale(0.3)`,
-                  opacity: isArrived ? 1 : 0.4,
-                  transition: `transform 1450ms cubic-bezier(0.18, 0.95, 0.28, 1.2), opacity 900ms ease-out`,
-                  transitionDelay: `${idx * 25}ms`,
+                  opacity: isArrived ? 1 : 0.35,
+                  transition: `transform 2250ms cubic-bezier(0.18, 0.95, 0.28, 1.15), opacity 1200ms ease-out`,
+                  transitionDelay: `${idx * 45}ms`,
                   filter: isArrived ? 'none' : 'blur(4px)',
                   textShadow: bounceActive
                     ? '0 0 35px rgba(200, 109, 81, 0.55), 0 0 70px rgba(223, 130, 101, 0.35)'

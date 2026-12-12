@@ -144,8 +144,8 @@ export function InteractiveCard({
           : 'cursor-default'
       } ${
         isHovered
-          ? 'border-[#C86D51]/60 shadow-[0_16px_36px_-6px_rgba(200,109,81,0.12)] bg-white/45 backdrop-blur-md'
-          : 'border-[#EAE5DC]/80 bg-white/20 shadow-[0_4px_20px_-2px_rgba(40,30,20,0.03)] backdrop-blur-sm'
+          ? 'border-[#C86D51]/60 shadow-[0_16px_36px_-6px_rgba(200,109,81,0.12)] bg-[#FAF7F2]/92 backdrop-blur-lg'
+          : 'border-[#EAE5DC]/90 bg-[#FAF7F2]/85 shadow-[0_4px_20px_-2px_rgba(40,30,20,0.04)] backdrop-blur-md'
       } ${className}`}
     >
       {/* Specular Warm Terracotta Spotlight */}

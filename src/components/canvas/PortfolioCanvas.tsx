@@ -1,11 +1,11 @@
-import { useState, useEffect, Component, Suspense, type ReactNode } from 'react';
+import { useState, useEffect, Component, Suspense, type ReactNode, type MutableRefObject } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { AvatarScene } from './AvatarScene';
 import { StandardVisualScene } from './StandardVisualScene';
 
 interface PortfolioCanvasProps {
-  scrollProgress: number;
-  mouse: { x: number; y: number };
+  scrollProgressRef: MutableRefObject<number>;
+  mouseRef: MutableRefObject<{ x: number; y: number }>;
 }
 
 // React Error Boundary to catch any WebGL context loss or shader crash
@@ -41,8 +41,8 @@ class CanvasErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySta
 }
 
 export function PortfolioCanvas({
-  scrollProgress,
-  mouse,
+  scrollProgressRef,
+  mouseRef,
 }: PortfolioCanvasProps) {
   const [hasWebGL, setHasWebGL] = useState<boolean | null>(null);
 
@@ -65,8 +65,8 @@ export function PortfolioCanvas({
   // Standard Visual Layout fallback that renders cleanly on systems without WebGL
   const standardLayout = (
     <StandardVisualScene
-      scrollProgress={scrollProgress}
-      mouse={mouse}
+      scrollProgress={scrollProgressRef.current}
+      mouse={mouseRef.current}
     />
   );
 
@@ -86,20 +86,29 @@ export function PortfolioCanvas({
             near: 0.1,
             far: 100,
           }}
-          dpr={[1, 2]}
+          dpr={[1, 1.5]}
           gl={{
             antialias: true,
             alpha: true,
-            powerPreference: 'high-performance',
+            powerPreference: 'default',
             stencil: false,
             failIfMajorPerformanceCaveat: false,
           }}
-          shadows
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener(
+              'webglcontextlost',
+              (e) => {
+                e.preventDefault();
+                setHasWebGL(false);
+              },
+              false
+            );
+          }}
         >
           <Suspense fallback={null}>
             <AvatarScene
-              scrollProgress={scrollProgress}
-              mouse={mouse}
+              scrollProgressRef={scrollProgressRef}
+              mouseRef={mouseRef}
             />
           </Suspense>
         </Canvas>

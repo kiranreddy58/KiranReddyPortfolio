@@ -23,7 +23,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 px-6 py-5 transition-all duration-300">
+    <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF7F2]/80 backdrop-blur-md border-b border-[#EAE5DC]/60 transition-all duration-300">
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         {/* Brand in Reference Image Editorial Style */}
         <button
@@ -76,8 +76,9 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           {/* Mobile Menu Hamburger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2.5 rounded-xl border border-[#EAE5DC] bg-[#FAF7F2] text-[#1C1917] hover:text-[#C86D51] transition-all"
-            aria-label="Open Navigation Menu"
+            className="md:hidden p-2.5 rounded-xl border border-[#EAE5DC] bg-[#FAF7F2] text-[#1C1917] hover:text-[#C86D51] transition-all cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
